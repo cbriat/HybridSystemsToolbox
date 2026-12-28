@@ -1,0 +1,59 @@
+cff-version: 1.2.0
+message: "If you use these functions, please cite this repository and the paper that describes the method you use."
+title: "Hybrid Systems Toolbox"
+abstract: "MATLAB functions for the stability analysis and stabilization of linear impulsive, switched, sampled-data and stochastic impulsive systems under dwell-time constraints, using sum-of-squares programming."
+type: software
+authors:
+  - family-names: Briat
+    given-names: Corentin
+    orcid: "https://orcid.org/0000-0003-1822-2683"
+version: 1.0.0
+date-released: 2026-12-28
+license: MIT
+repository-code: "https://github.com/cbriat/HybridSystemsToolbox"
+url: "https://github.com/cbriat/HybridSystemsToolbox"
+keywords:
+  - hybrid systems
+  - impulsive systems
+  - switched systems
+  - sampled-data systems
+  - stochastic systems
+  - dwell-time
+  - Lyapunov functions
+  - sum of squares
+  - MATLAB
+references:
+  - type: article
+    title: "Convex conditions for robust stability analysis and stabilization of linear aperiodic impulsive and sampled-data systems under dwell-time constraints"
+    authors:
+      - family-names: Briat
+        given-names: Corentin
+    journal: Automatica
+    volume: 49
+    issue: 11
+    start: 3449
+    end: 3457
+    year: 2013
+    doi: 10.1016/j.automatica.2013.08.022
+  - type: article
+    title: "Convex conditions for robust stabilization of uncertain switched systems with guaranteed minimum and mode-dependent dwell-time"
+    authors:
+      - family-names: Briat
+        given-names: Corentin
+    journal: "Systems & Control Letters"
+    volume: 78
+    start: 63
+    end: 72
+    year: 2015
+    doi: 10.1016/j.sysconle.2015.01.012
+  - type: article
+    title: "Stability analysis and stabilization of stochastic linear impulsive, switched and sampled-data systems under dwell-time constraints"
+    authors:
+      - family-names: Briat
+        given-names: Corentin
+    journal: Automatica
+    volume: 74
+    start: 279
+    end: 287
+    year: 2016
+    doi: 10.1016/j.automatica.2016.08.001

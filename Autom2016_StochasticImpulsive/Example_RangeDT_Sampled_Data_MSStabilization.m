@@ -16,8 +16,8 @@ B = [0;
 E1 = [0 0;
       0 0.1];
 
-alpha = 0.1;
-E2 = alpha*B;
+beta = 0.1;
+E2 = beta*B;
 
 % Degree of the polynonmial variables in the SOS program
 d = 1;

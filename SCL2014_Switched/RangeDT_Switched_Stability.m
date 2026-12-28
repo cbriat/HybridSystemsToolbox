@@ -1,0 +1,127 @@
+function [R,P,info] = RangeDT_Switched_Stability(A,Tmin,Tmax,d)
+% Code associated with the paper "Convex conditions for robust
+% stabilization of uncertain switched systems with guaranteed minimum and
+% mode-dependent dwell-time", Systems & Control Letters, 2015
+%
+% Solves the stability ananalysis problem under a maximum dwell-time
+% constraint for the switched system
+%              dx/dt = A{sigma(t)}*x
+%
+% [Kc,Kd,prog,info] = RangeDT_Switched_Stability(A,T,d)
+%
+%  - Tmin = [Tmin(1) ... Tmin(N)] is the lower bound for the dwell-time
+%    values for each subsystem
+%  - Tmax = [Tmax(1) ... Tmax(N)] is the uppser bound for the dwell-time
+%    values for each subsystem
+%  - d is the degree of polynomial variables
+%  - R{i} is the clock-dependent matrix S(tau) of the clock-dependent
+%    quadratic Lyapunov function V=x'*S(tau)*x
+%  - P{i}=R{i}(0) is the matrix of the associated discrete-time Lyapunov
+%    function Vd = z'*P*z for the system z^+=expm(A*theta)*J*z for all
+%    T(1) <= theta <= T(2)
+%  - info contains various information about the outcome of the solvers
+%    such as (in)feasibility certificates and the number of primal and dual
+%    variables
+
+% if(nargin<4)
+%     error('Argument missing');
+% else if((size(A,1)~=size(A,2))||(isreal(A)~=1))
+%         error('The matrix A must be real square matrix');
+%     else if((size(J,1)~=size(J,2))||(isreal(J)~=1))
+%             error('The matrix J must be square');
+%         else if((T(1)<=0)||(T(2)<=0)||(T(2)<T(1)))
+%                 error('T(1) and T(2) must be positive real numbers satisfying eps < T(1) <= T(2)')
+%             else if((round(d)~=d)||d<=0)
+%                     error('d must be a positive integer')
+%                 end
+%             end
+%         end
+%     end
+% end
+
+
+n = size(A{1},1);
+N = size(A,2);
+% Tmin = T(1);
+% Tmax = T(2);
+
+%% SOS PROGRAM
+
+eps = 1e-4;
+I = eye(n);
+
+pvar x1 x2; % x1 = tau, x2 = theta
+x = [x1, x2];
+prog = sosprogram(x);
+
+if(mod(d,2)==0)
+    dg = d;
+else
+    dg = d+1;
+end
+
+
+
+for(i=1:N)
+    [prog,R{i}] = sospolymatrixvar(prog,monomials(x1,0:d),[n,n],'symmetric');
+    R0{i} = subs(R{i},x1,0);
+    %     RT{i} = subs(R{i},tau,x2);
+    prog = sosmatrixineq(prog,R0{i}-eps*I,'quadraticMineq');
+    gtau(i) = x1*(Tmin(i)-x1);
+end
+
+
+for(i=1:N)
+    [prog, G1{i}] = sospolymatrixvar(prog,monomials(x1,0:dg),[n n],'symmetric');
+    prog = sosmatrixineq(prog,G1{i},'quadraticMineq');
+    
+    [prog, G2{i}] = sospolymatrixvar(prog,monomials(x2,0:dg),[n,n],'symmetric');
+    prog = sosmatrixineq(prog,G2{i},'quadraticMineq');   
+    
+    for(j=1:N)
+        if(i~=j)
+            if(Tmin(i)==Tmax(i))
+                gtau(i) = x1*(Tmin(i)-x1);
+                LMI1 = -diff(R{i},x1)+A{i}'*R{i}+R{i}*A{i}+eps*eye(n);
+                prog = sosmatrixineq(prog,-LMI1-G1{i}*gtau(i),'quadraticMineq');
+                
+                RT{i} = subs(R{i},x1,Tmin(i));
+                LMI2 = -RT{i}+R0{j}+eps*I;
+                prog = sosmatrixineq(prog,-LMI2,'quadraticMineq'); % DT Condition
+            else if(Tmax(i)~=Inf)
+                    gtau(i) = x1*(Tmax(i)-x1);
+                    LMI1 = -diff(R{i},x1)+A{i}'*R{i}+R{i}*A{i}+eps*eye(n);
+                    prog = sosmatrixineq(prog,-LMI1-G1{i}*gtau(i),'quadraticMineq');
+                    
+                    Rtheta{i} = subs(R{i},x1,x2);
+                    gtheta = (Tmax(i)-x2)*(x2-Tmin(i));
+                    LMI2 = Rtheta{i}-R0{j}+eps*I;
+                    prog = sosmatrixineq(prog,-LMI2-G2{i}*gtheta,'quadraticMineq'); % DT Condition
+                else
+                    gtau(i) = x1*(Tmin(i)-x1);
+                    LMI1 = -diff(R{i},x1)+A{i}'*R{i}+R{i}*A{i}+eps*eye(n);
+                    prog = sosmatrixineq(prog,-LMI1-G1{i}*gtau(i),'quadraticMineq');
+                    
+                    RT{i} = subs(R{i},x1,Tmin(i));
+                    LMI2 = RT{i}-R0{j}+eps*I;
+                    prog = sosmatrixineq(prog,-LMI2,'quadraticMineq'); % DT Condition
+                    
+                    LMI3 = A{i}'*R0{i}+R0{i}*A{i}+eps*I;
+                    prog = sosmatrixineq(prog,-LMI3,'quadraticMineq');
+                end
+            end
+        end
+    end
+end
+
+[prog,info] = sossolve(prog);
+info.primal_vars = prog.solinfo.x;
+info.dual_vars = prog.solinfo.y;
+info.problem = 100*info.pinf+10*info.dinf+info.numerr;
+
+for(i=1:N)
+    R{i} = sosgetsol(prog,R{i});
+    P{i} = double(subs(R{i},x1,0));
+end
+
+return

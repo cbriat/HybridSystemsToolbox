@@ -28,8 +28,10 @@ disp('Press any key to solve for the SOS conditions.')
 pause
 % We solve the conditions
 [R,P,info] = RangeDT_Switched_Stability(A,Tmin,Tmax,d);
+% Normalize all the matrices by the same factor, since the conditions couple them
+nP = max(cellfun(@norm,P));
 for(i=1:N)
-    P{i} = P{i}/norm(P{i});
+    P{i} = P{i}/nP;
 end
 
 if(info.problem~=0)

@@ -49,7 +49,7 @@ st = (T(2)-T(1))/201;
 Tt = [T(1):st:T(2)];
 M = inline(Phi);
 for(i=1:length(Tt))
-    vp(:,i) = eig(M(Tt(i))'*P*M(Tt(i))*-P);
+    vp(:,i) = eig(M(Tt(i))'*P*M(Tt(i))-P);
     maxvp = max([maxvp vp(:,i).']);
 end
 
@@ -71,6 +71,7 @@ Aa = [A B;
       zeros(m,n+m)];
 seqT = (T(2)-T(1))*rand(1,150)+T(1);
 x0 = [-1 1];
+options = [];
       
 [t,x,hf,hl] = SimImpSyst(Aa,Ja,[x0 K*[x0 0]'],seqT,options);
 

@@ -63,9 +63,9 @@ disp('***************************************************')
 disp(' ')
 disp('***************************************************')
 disp('The discrete-time LMI (J+Bd*Kd)''*Phi(T)''*P*Phi(T)*(J+Bd*Kd)-P gives')
-disp((J+Bd*Kd)''*Phi''*P*Phi*(J+Bd*Kd)-P)
+disp((J+Bd*Kd)'*Phi'*P*Phi*(J+Bd*Kd)-P)
 disp('and its eigenvalues (must be negative) are')
-disp(eig((J+Bd*Kd)''*Phi''*P*Phi*(J+Bd*Kd)-P))
+disp(eig((J+Bd*Kd)'*Phi'*P*Phi*(J+Bd*Kd)-P))
 disp('***************************************************')
 
 disp('Press any key to simulate the system');

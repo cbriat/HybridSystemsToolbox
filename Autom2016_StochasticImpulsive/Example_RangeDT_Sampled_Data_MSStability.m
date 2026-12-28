@@ -70,11 +70,4 @@ disp('The maximum eigenvalue (must be negative) of the discrete-time LMI Jbar''*
 disp(maxvp)
 disp('***************************************************')
 
-disp('Press any key to simulate the system');
-pause 
-
-seqT = (T(2)-T(1))*rand(1,10)+T(1);
-x0 = [-5 5 -5 5];
-options = [];
-%% FINISH THAT, THE ISSUE IS THAT THERE ARE TWO SOURCES OF NOISE
-[t,td,x,yc,yd,hf,hl] = SimImpSystOut(Abar,J+Bd*Kd,0*Kc,Kd,x0,seqT,options);
+% Simulation of the sampled-data system with two noise sources is not available yet.

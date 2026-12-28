@@ -62,16 +62,16 @@ KcT = double(subs(Kc,'tau',T));
 
 disp('***************************************************')
 disp('The continuous-time LMI (A+Bc1*KcT)''*P+P*(A+Bc1*KcT)+(Ec+Bc2*KcT)''*P*(Ec+Bc2*KcT) gives')
-disp((A+Bc1*KcT)''*P+P*(A+Bc1*KcT)+(Ec+Bc2*KcT)''*P*(Ec+Bc2*KcT))
-disp('and its eigenvalues (must be positive) are')
-disp(eig((A+Bc1*KcT)''*P+P*(A+Bc1*KcT)+(Ec+Bc2*KcT)''*P*(Ec+Bc2*KcT)))
+disp((A+Bc1*KcT)'*P+P*(A+Bc1*KcT)+(Ec+Bc2*KcT)'*P*(Ec+Bc2*KcT))
+disp('and its eigenvalues (must be negative) are')
+disp(eig((A+Bc1*KcT)'*P+P*(A+Bc1*KcT)+(Ec+Bc2*KcT)'*P*(Ec+Bc2*KcT)))
 disp('***************************************************')
 disp(' ')
 disp('***************************************************')
 disp('The discrete-time LMI (J+Bd1*Kd)''*X*(J+Bd1*Kd)+(Ed+Bd2*Kd)''*X*(Ed+Bd2*Kd)-P gives')
-disp((J+Bd1*Kd)''*X*(J+Bd1*Kd)+(Ed+Bd2*Kd)''*X*(Ed+Bd2*Kd)-P)
+disp((J+Bd1*Kd)'*X*(J+Bd1*Kd)+(Ed+Bd2*Kd)'*X*(Ed+Bd2*Kd)-P)
 disp('and its eigenvalues (must be negative) are')
-disp(eig((J+Bd1*Kd)''*X*(J+Bd1*Kd)+(Ed+Bd2*Kd)''*X*(Ed+Bd2*Kd)-P))
+disp(eig((J+Bd1*Kd)'*X*(J+Bd1*Kd)+(Ed+Bd2*Kd)'*X*(Ed+Bd2*Kd)-P))
 disp('***************************************************')
 
 %%
