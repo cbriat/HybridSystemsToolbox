@@ -4,7 +4,7 @@
 
 <h1 align="center">Hybrid Systems Toolbox</h1>
 
-<p align="center">MATLAB functions for the stability analysis and stabilization of linear impulsive, switched and sampled-data systems under dwell-time constraints.</p>
+<p align="center">MATLAB functions for the stability analysis and stabilization of linear impulsive, switched, sampled-data and LPV systems under dwell-time constraints.</p>
 
 <p align="center">
   <a href="https://ko-fi.com/cbriat"><img alt="Support me on Ko-fi" src="https://img.shields.io/badge/support%20me-Ko--fi-ff5e5b?style=for-the-badge&logo=ko-fi&logoColor=white"></a>
@@ -16,7 +16,7 @@
   <img alt="MATLAB" src="https://img.shields.io/badge/MATLAB-SOSTOOLS-orange.svg">
 </p>
 
-The toolbox implements the clock-dependent Lyapunov conditions of the papers listed below. Each function turns a stability or stabilization problem under a minimum, maximum or range dwell-time constraint into a sum-of-squares program, solves it with SOSTOOLS, and returns the Lyapunov certificate and, for design problems, the controller gains. Simulation functions plot the trajectories of the resulting systems.
+The toolbox implements the clock-dependent Lyapunov conditions of the papers listed below. Each function turns a stability or stabilization problem under a constant, minimum, maximum or range dwell-time constraint into a sum-of-squares program, solves it with SOSTOOLS, and returns the Lyapunov certificate and, for design problems, the controller gains. Simulation functions plot the trajectories of the resulting systems.
 
 ## Contents
 
@@ -25,8 +25,9 @@ The toolbox implements the clock-dependent Lyapunov conditions of the papers lis
 | [`Autom2013_Impulsive`](Autom2013_Impulsive) | Linear impulsive and aperiodic sampled-data systems | Automatica, 2013 |
 | [`SCL2014_Switched`](SCL2014_Switched) | Linear switched systems | Systems & Control Letters, 2015 |
 | [`Autom2016_StochasticImpulsive`](Autom2016_StochasticImpulsive) | Linear stochastic impulsive and sampled-data systems | Automatica, 2016 |
+| [`SCL2015_NAHS2021_LPV`](SCL2015_NAHS2021_LPV) | LPV systems with jumps and piecewise constant or piecewise differentiable parameters | Systems & Control Letters, 2015, and Nonlinear Analysis: Hybrid Systems, 2021 |
 
-Each folder holds the functions, one `Example_*.m` script per function and the paper as a PDF.
+Each folder holds the functions, one `Example_*.m` script per function and the paper as a PDF (for the LPV folder, the arXiv version of the 2021 paper).
 
 ### Linear impulsive and sampled-data systems
 
@@ -61,6 +62,34 @@ Impulsive systems with multiplicative noise on the flow (`Ec`) and on the jumps 
 | `RangeDT_Impulsive_MSStability` | Range dwell-time |
 | `RangeDT_Sampled_Data_MSStability`, `RangeDT_Sampled_Data_MSStabilization` | Aperiodic sampling with sampling periods in a range |
 | `SimStochImpSyst`, `SimStochImpSystPaths` | Simulation of the first two moments and of sample paths |
+
+### LPV systems with jumps
+
+Systems `dx/dt = A(tau, rho) x` between jumps and `x+ = J(rho) x` at jump times, where `tau` is the time elapsed since the last jump and the parameter vector `rho(t)` can jump at the same times. Between jumps, the parameters are constant (Systems & Control Letters, 2015) or have bounded derivatives (Nonlinear Analysis: Hybrid Systems, 2021). With `J = I`, the state does not jump and only the parameters do. The functions return timer- and parameter-dependent Lyapunov matrices and gain-scheduled controllers.
+
+| Function | Problem | Result |
+|---|---|---|
+| `ConstantDT_LPV_Stability` | Constant dwell-time | NAHS Thm 3, SCL Thm 1 |
+| `MinDT_LPV_Stability` | Minimum dwell-time | NAHS Thm 5, SCL Thm 2 |
+| `RangeDT_LPV_Stability` | Range dwell-time | NAHS Thm 19 |
+| `ConstantDT_LPV_Stabilization` | Timer-dependent state feedback, constant dwell-time | SCL Thm 10 |
+| `MinDT_LPV_Stabilization` | Timer-dependent state feedback, minimum dwell-time | NAHS Thm 17, SCL Thm 11 |
+| `MinDT_LPV_Stabilization_TimerIndependent` | Timer-independent state feedback, minimum dwell-time | NAHS Thm 18 |
+| `RangeDT_LPV_Sampled_Data_Stabilization` | Gain-scheduled sampled-data control, aperiodic sampling | NAHS Thm 20 |
+| `SimLPVImpSyst` | Simulation and plots | |
+
+The system matrices are polynomial matrices in the parameters, built with `pvar`. A structure describes the parameters:
+
+```matlab
+pvar rho
+A = [0 1; -2-rho -1];
+param.vars = rho;        % parameter variables
+param.box = [0 5];       % bounds on the parameters (or param.ineq, param.eq)
+param.rate = [-1 1];     % bounds on the derivatives; omit for piecewise constant parameters
+[P, PT, info] = MinDT_LPV_Stability(A, eye(2), param, 0.14, 4);
+```
+
+Parameter sets defined by polynomial inequalities and equalities, and rate vertices that depend on the parameters, are also supported: see `Example_MinDT_LPV_Stability_Circle`. The uncertain (Theorem 7) and switched (Corollary 9) variants of the 2021 paper are not implemented.
 
 ## Requirements
 
@@ -113,6 +142,8 @@ If you use these functions, please cite the paper that describes the method you 
 - C. Briat, Convex conditions for robust stability analysis and stabilization of linear aperiodic impulsive and sampled-data systems under dwell-time constraints, *Automatica*, 49(11), pp. 3449–3457, 2013. [doi:10.1016/j.automatica.2013.08.022](https://doi.org/10.1016/j.automatica.2013.08.022)
 - C. Briat, Convex conditions for robust stabilization of uncertain switched systems with guaranteed minimum and mode-dependent dwell-time, *Systems & Control Letters*, 78, pp. 63–72, 2015. [doi:10.1016/j.sysconle.2015.01.012](https://doi.org/10.1016/j.sysconle.2015.01.012)
 - C. Briat, Stability analysis and stabilization of stochastic linear impulsive, switched and sampled-data systems under dwell-time constraints, *Automatica*, 74, pp. 279–287, 2016. [doi:10.1016/j.automatica.2016.08.001](https://doi.org/10.1016/j.automatica.2016.08.001)
+- C. Briat, Stability analysis and control of a class of LPV systems with piecewise constant parameters, *Systems & Control Letters*, 82, pp. 10–17, 2015. [doi:10.1016/j.sysconle.2015.05.002](https://doi.org/10.1016/j.sysconle.2015.05.002)
+- C. Briat, Stability analysis and stabilization of LPV systems with jumps and (piecewise) differentiable parameters using continuous and sampled-data controllers, *Nonlinear Analysis: Hybrid Systems*, 41, 101040, 2021. [doi:10.1016/j.nahs.2021.101040](https://doi.org/10.1016/j.nahs.2021.101040), [arXiv:1705.00056](https://arxiv.org/abs/1705.00056)
 
 and this repository:
 
@@ -121,7 +152,7 @@ and this repository:
   author       = {Corentin Briat},
   title        = {Hybrid Systems Toolbox},
   year         = {2026},
-  version      = {1.0.0},
+  version      = {1.1.0},
   publisher    = {GitHub},
   howpublished = {\url{https://github.com/cbriat/HybridSystemsToolbox}}
 }

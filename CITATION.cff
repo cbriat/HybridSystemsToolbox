@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you use these functions, please cite this repository and the paper that describes the method you use."
 title: "Hybrid Systems Toolbox"
-abstract: "MATLAB functions for the stability analysis and stabilization of linear impulsive, switched, sampled-data and stochastic impulsive systems under dwell-time constraints, using sum-of-squares programming."
+abstract: "MATLAB functions for the stability analysis and stabilization of linear impulsive, switched, sampled-data, stochastic impulsive and LPV systems under dwell-time constraints, using sum-of-squares programming."
 type: software
 authors:
   - family-names: Briat
     given-names: Corentin
     orcid: "https://orcid.org/0000-0003-1822-2683"
-version: 1.0.0
+version: 1.1.0
 date-released: 2026-12-28
 license: MIT
 repository-code: "https://github.com/cbriat/HybridSystemsToolbox"
@@ -19,6 +19,8 @@ keywords:
   - sampled-data systems
   - stochastic systems
   - dwell-time
+  - LPV systems
+  - gain scheduling
   - Lyapunov functions
   - sum of squares
   - MATLAB
@@ -57,3 +59,24 @@ references:
     end: 287
     year: 2016
     doi: 10.1016/j.automatica.2016.08.001
+  - type: article
+    title: "Stability analysis and control of a class of LPV systems with piecewise constant parameters"
+    authors:
+      - family-names: Briat
+        given-names: Corentin
+    journal: "Systems & Control Letters"
+    volume: 82
+    start: 10
+    end: 17
+    year: 2015
+    doi: 10.1016/j.sysconle.2015.05.002
+  - type: article
+    title: "Stability analysis and stabilization of LPV systems with jumps and (piecewise) differentiable parameters using continuous and sampled-data controllers"
+    authors:
+      - family-names: Briat
+        given-names: Corentin
+    journal: "Nonlinear Analysis: Hybrid Systems"
+    volume: 41
+    start: 101040
+    year: 2021
+    doi: 10.1016/j.nahs.2021.101040
